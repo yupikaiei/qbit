@@ -76,11 +76,22 @@ class MainActivity : ComponentActivity() {
         }
         if (!text.isNullOrBlank()) {
             pendingLink.value = text
+            pendingName.value = intent?.let { extractTitle(it) }
         }
     }
+
+    /** Pull a media title out of the intent so the add-dialog can prefill a useful filename. */
+    private fun extractTitle(intent: Intent): String? =
+        intent.getStringExtra(Intent.EXTRA_TITLE)
+            ?: intent.getStringExtra("android.intent.extra.SUBJECT")
+            ?: intent.getStringExtra("title")
+            ?: intent.getStringExtra("name")
 
     companion object {
         /** A link shared/opened/copied into the app, consumed by the add-download dialog. */
         val pendingLink = mutableStateOf<String?>(null)
+
+        /** A suggested filename (e.g. media title) accompanying the link. */
+        val pendingName = mutableStateOf<String?>(null)
     }
 }

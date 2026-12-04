@@ -57,6 +57,7 @@ fun App(vm: DownloadsViewModel = viewModel()) {
         var grabPageUrl by remember { mutableStateOf<String?>(null) }
         var sortMenu by remember { mutableStateOf(false) }
         val pendingLink by MainActivity.pendingLink
+        val pendingName by MainActivity.pendingName
 
         LaunchedEffect(pendingLink) {
             if (pendingLink != null) showAdd = true
@@ -115,13 +116,16 @@ fun App(vm: DownloadsViewModel = viewModel()) {
         if (showAdd) {
             AddDownloadDialog(
                 initialUrl = pendingLink,
+                initialName = pendingName,
                 onAdd = { items ->
                     vm.addAll(items)
                     MainActivity.pendingLink.value = null
+                    MainActivity.pendingName.value = null
                     showAdd = false
                 },
                 onDismiss = {
                     MainActivity.pendingLink.value = null
+                    MainActivity.pendingName.value = null
                     showAdd = false
                 }
             )

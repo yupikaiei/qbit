@@ -41,12 +41,13 @@ import com.qbit.app.engine.NewDownload
 @Composable
 fun AddDownloadDialog(
     initialUrl: String?,
+    initialName: String? = null,
     onAdd: (List<NewDownload>) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var batch by remember { mutableStateOf(false) }
     var url by remember { mutableStateOf(initialUrl ?: "") }
-    var name by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf(initialName ?: "") }
     var urlsText by remember { mutableStateOf("") }
     var showAdvanced by remember { mutableStateOf(false) }
     var headers by remember { mutableStateOf("") }

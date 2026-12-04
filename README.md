@@ -20,6 +20,15 @@ A native Android download manager — an ADM-style clone with no ads. Kotlin + J
 - Light / dark / system theme (with dynamic color on Android 12+).
 - Automatic resume of in-flight downloads after a process restart or network change.
 
+## Downloading from Stremio
+
+Stremio hands streams to external apps as plain HTTP(S) URLs (debrid links are direct HTTPS; torrent streams are served from Stremio's local server). Qbit is registered as a video handler, so two paths work:
+
+1. External player: in Stremio, pick a stream, tap "External Player" (bottom-left) and choose Qbit. The add-dialog opens with the URL and the media title prefilled — tap Add.
+2. Copy stream link: in Stremio's player menu choose "Copy stream link"; with clipboard monitor enabled, Qbit detects it and prompts to download.
+
+Debrid links (Real-Debrid and friends) download directly and land in your Downloads folder. Torrent streams need Stremio to keep running/serving while the download proceeds.
+
 ## Build
 
 ```bash

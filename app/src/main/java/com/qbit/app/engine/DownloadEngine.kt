@@ -77,7 +77,7 @@ class DownloadEngine(
     }
 
     suspend fun addDownload(d: NewDownload): Long {
-        val name = d.fileName?.trim()?.takeIf { it.isNotEmpty() } ?: deriveFileName(d.url)
+        val name = resolveFileName(d)
         val entity = DownloadEntity(
             url = d.url.trim(),
             fileName = name,
@@ -89,6 +89,26 @@ class DownloadEngine(
         val id = dao.insert(entity)
         enqueue(id)
         return id
+    }
+
+    /**
+     * Uses the caller-provided name when present; if it has no extension but the
+     * URL does (e.g. a Stremio media title like "Movie Name (2020)" over a
+     * "..../file.mkv" link), borrow the URL's extension so the file plays correctly.
+     */
+    private fun resolveFileName(d: NewDownload): String {
+        val provided = d.fileName?.trim()?.takeIf { it.isNotEmpty() } ?: return deriveFileName(d.url)
+        val ext = extensionOf(d.url) ?: return provided
+        return if (provided.endsWith(".$ext", ignoreCase = true)) provided else "$provided.$ext"
+    }
+
+    private fun extensionOf(url: String): String? {
+        val path = url.substringBefore('?').substringBefore('#')
+        val name = path.substringAfterLast('/')
+        val dot = name.lastIndexOf('.')
+        if (dot <= 0 || dot == name.length - 1) return null
+        val ext = name.substring(dot + 1)
+        return ext.takeIf { it.length in 1..5 && it.all { c -> c.isLetterOrDigit() } }
     }
 
     suspend fun addDownloads(list: List<NewDownload>): List<Long> {
