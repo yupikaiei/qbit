@@ -111,6 +111,7 @@ class DownloadsViewModel(app: Application) : AndroidViewModel(app) {
     fun resume(id: Long) = engine.resume(id)
     fun cancel(id: Long) = engine.cancel(id)
     fun retry(id: Long) = engine.retry(id)
+    fun exit() = engine.exit()
 
     fun remove(id: Long) = viewModelScope.launch {
         engine.cancel(id)

@@ -153,7 +153,29 @@ class DownloadEngine(
 
     fun cancel(id: Long) = tasks[id]?.cancel()
 
-    fun pauseAll() = tasks.values.forEach { it.pause() }
+    /** Pauses every active task and any queued (not-yet-started) items, persisting their state. */
+    fun pauseAll() {
+        tasks.values.forEach { it.pause() }
+        val queued = synchronized(queueLock) { queue.toList().also { queue.clear() } }
+        if (queued.isNotEmpty()) {
+            scope.launch {
+                for (id in queued) {
+                    dao.getById(id)?.takeIf { it.status == DownloadStatus.QUEUED.name }?.let { e ->
+                        dao.update(e.copy(status = DownloadStatus.PAUSED.name, updatedAt = System.currentTimeMillis()))
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Stops all download work and lets the foreground service shut itself down
+     * (its observer sees no active downloads once the pauses flush to the DB).
+     * The app activity is finished separately by the caller.
+     */
+    fun exit() {
+        pauseAll()
+    }
 
     fun retry(id: Long) {
         scope.launch {

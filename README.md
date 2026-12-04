@@ -19,6 +19,7 @@ A native Android download manager — an ADM-style clone with no ads. Kotlin + J
 - Files land in the system Downloads folder (MediaStore/scoped storage) or a user-chosen folder (SAF).
 - Light / dark / system theme (with dynamic color on Android 12+).
 - Automatic resume of in-flight downloads after a process restart or network change.
+- Keeps downloading in the background after you close the app (foreground service); an explicit "Exit" button in Settings pauses everything and quits.
 
 ## Downloading from Stremio
 

@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Intent
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import com.qbit.app.MainActivity
 import com.qbit.app.QbitApp
 import com.qbit.app.R
@@ -53,6 +54,7 @@ class DownloadService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
 

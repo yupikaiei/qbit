@@ -1,5 +1,8 @@
 package com.qbit.app.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -107,7 +111,25 @@ fun SettingsScreen(vm: DownloadsViewModel) {
         Spacer(Modifier.height(16.dp))
         Text("Appearance", style = MaterialTheme.typography.titleMedium)
         ThemeSelector(settings.theme) { vm.setTheme(it) }
+
+        Spacer(Modifier.height(24.dp))
+        val activity = LocalContext.current.findActivity()
+        Button(
+            onClick = {
+                vm.exit()
+                activity?.finishAndRemoveTask()
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Exit")
+        }
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable
